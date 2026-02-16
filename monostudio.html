@@ -1,0 +1,526 @@
+<!doctype html>
+<html lang="en" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mono Studio — Digital Design Studio</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;family=Outfit:wght@200;300;400;500;600&amp;display=swap" rel="stylesheet">
+  <script src="/_sdk/element_sdk.js"></script>
+  <style>
+    body {
+      box-sizing: border-box;
+    }
+    
+    * {
+      font-family: 'Outfit', sans-serif;
+    }
+    
+    .font-display {
+      font-family: 'Space Grotesk', sans-serif;
+    }
+    
+    /* Page transitions */
+    .page {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+      display: none;
+    }
+    
+    .page.active {
+      display: block;
+      opacity: 1;
+      transform: translateY(0);
+    }
+    
+    /* Text animations */
+    .fade-up {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+    
+    .fade-up.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    
+    .fade-left {
+      opacity: 0;
+      transform: translateX(-20px);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+    
+    .fade-left.visible {
+      opacity: 1;
+      transform: translateX(0);
+    }
+    
+    /* Stagger delays */
+    .delay-1 { transition-delay: 0.1s; }
+    .delay-2 { transition-delay: 0.2s; }
+    .delay-3 { transition-delay: 0.3s; }
+    .delay-4 { transition-delay: 0.4s; }
+    .delay-5 { transition-delay: 0.5s; }
+    .delay-6 { transition-delay: 0.6s; }
+    .delay-7 { transition-delay: 0.7s; }
+    .delay-8 { transition-delay: 0.8s; }
+    
+    /* Button hover */
+    .btn-hover {
+      transition: transform 0.3s ease, background-color 0.3s ease, color 0.3s ease;
+    }
+    
+    .btn-hover:hover {
+      transform: scale(1.05);
+    }
+    
+    /* Card hover */
+    .card-hover {
+      transition: transform 0.4s ease, box-shadow 0.4s ease;
+    }
+    
+    .card-hover:hover {
+      transform: scale(1.02) translateY(-5px);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.08);
+    }
+    
+    /* Navigation link */
+    .nav-link {
+      position: relative;
+      transition: color 0.3s ease;
+    }
+    
+    .nav-link::after {
+      content: '';
+      position: absolute;
+      bottom: -2px;
+      left: 0;
+      width: 0;
+      height: 1px;
+      background: #000;
+      transition: width 0.3s ease;
+    }
+    
+    .nav-link:hover::after,
+    .nav-link.active::after {
+      width: 100%;
+    }
+    
+    /* Geometric background animation */
+    .geo-bg {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      overflow: hidden;
+      z-index: 0;
+    }
+    
+    .geo-shape {
+      position: absolute;
+      border: 1px solid rgba(0, 0, 0, 0.03);
+      animation: float 20s ease-in-out infinite;
+    }
+    
+    .geo-shape:nth-child(1) {
+      width: 400px;
+      height: 400px;
+      top: -100px;
+      right: -100px;
+      border-radius: 50%;
+      animation-delay: 0s;
+    }
+    
+    .geo-shape:nth-child(2) {
+      width: 300px;
+      height: 300px;
+      bottom: -50px;
+      left: -50px;
+      animation-delay: -5s;
+    }
+    
+    .geo-shape:nth-child(3) {
+      width: 200px;
+      height: 200px;
+      top: 40%;
+      right: 20%;
+      transform: rotate(45deg);
+      animation-delay: -10s;
+    }
+    
+    @keyframes float {
+      0%, 100% {
+        transform: translateY(0) rotate(0deg);
+      }
+      50% {
+        transform: translateY(-20px) rotate(5deg);
+      }
+    }
+    
+    /* Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    
+    ::-webkit-scrollbar-track {
+      background: #fafafa;
+    }
+    
+    ::-webkit-scrollbar-thumb {
+      background: #e5e5e5;
+      border-radius: 3px;
+    }
+    
+    ::-webkit-scrollbar-thumb:hover {
+      background: #d4d4d4;
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full bg-white text-black">
+  <div id="app" class="h-full w-full flex flex-col"><!-- Navigation -->
+   <nav class="fixed top-0 left-0 right-0 z-50 bg-white/90 backdrop-blur-sm border-b border-gray-100">
+    <div class="max-w-7xl mx-auto px-6 md:px-12 lg:px-20">
+     <div class="flex items-center justify-between h-16 md:h-20"><!-- Logo --> <button onclick="navigateTo('home')" class="flex items-center space-x-2 group">
+       <div class="w-8 h-8 bg-black rounded-sm flex items-center justify-center"><span class="text-white font-display font-bold text-sm">M</span>
+       </div><span id="nav-studio-name" class="font-display font-medium text-sm tracking-wide hidden sm:block">Mono Studio</span> </button> <!-- Desktop Navigation -->
+      <div class="hidden md:flex items-center space-x-8 lg:space-x-12"><button onclick="navigateTo('home')" class="nav-link text-sm tracking-wide" data-page="home">Home</button> <button onclick="navigateTo('story')" class="nav-link text-sm tracking-wide" data-page="story">Our Story</button> <button onclick="navigateTo('projects')" class="nav-link text-sm tracking-wide" data-page="projects">Projects</button> <button onclick="navigateTo('packages')" class="nav-link text-sm tracking-wide" data-page="packages">Packages</button> <button onclick="navigateTo('contact')" class="nav-link text-sm tracking-wide" data-page="contact">Contact</button>
+      </div><!-- Mobile Menu Button --> <button onclick="toggleMobileMenu()" class="md:hidden p-2">
+       <svg id="menu-icon" class="w-6 h-6" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 6h16M4 12h16M4 18h16" />
+       </svg>
+       <svg id="close-icon" class="w-6 h-6 hidden" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M6 18L18 6M6 6l12 12" />
+       </svg></button>
+     </div>
+    </div><!-- Mobile Menu -->
+    <div id="mobile-menu" class="hidden md:hidden bg-white border-t border-gray-100">
+     <div class="px-6 py-6 space-y-4"><button onclick="navigateTo('home'); toggleMobileMenu();" class="block w-full text-left text-sm tracking-wide py-2">Home</button> <button onclick="navigateTo('story'); toggleMobileMenu();" class="block w-full text-left text-sm tracking-wide py-2">Our Story</button> <button onclick="navigateTo('projects'); toggleMobileMenu();" class="block w-full text-left text-sm tracking-wide py-2">Projects</button> <button onclick="navigateTo('packages'); toggleMobileMenu();" class="block w-full text-left text-sm tracking-wide py-2">Packages</button> <button onclick="navigateTo('contact'); toggleMobileMenu();" class="block w-full text-left text-sm tracking-wide py-2">Contact</button>
+     </div>
+    </div>
+   </nav><!-- Main Content -->
+   <main class="flex-1 pt-16 md:pt-20 overflow-auto"><!-- HOME PAGE -->
+    <div id="page-home" class="page active min-h-full">
+     <div class="relative min-h-full flex items-center"><!-- Geometric Background -->
+      <div class="geo-bg">
+       <div class="geo-shape"></div>
+       <div class="geo-shape"></div>
+       <div class="geo-shape"></div>
+      </div>
+      <div class="relative z-10 w-full max-w-7xl mx-auto px-6 md:px-12 lg:px-20 py-20 md:py-32">
+       <div class="max-w-4xl"><!-- Label -->
+        <p class="fade-up delay-1 text-xs tracking-[0.25em] uppercase text-gray-400 mb-6 md:mb-8"><span id="home-label">Mono Studio — Digital Design Studio</span></p><!-- Headline -->
+        <h1 id="home-headline" class="fade-up delay-2 font-display font-bold text-4xl md:text-5xl lg:text-6xl xl:text-7xl leading-[1.1] tracking-tight mb-6 md:mb-8">Designing digital experiences with clarity, precision, and purpose.</h1><!-- Subtext -->
+        <p id="home-subtext" class="fade-up delay-3 text-lg md:text-xl text-gray-500 max-w-2xl mb-10 md:mb-12 leading-relaxed">We craft refined, minimal websites for brands that value timeless design.</p><!-- Buttons -->
+        <div class="fade-up delay-4 flex flex-col sm:flex-row gap-4"><button onclick="navigateTo('projects')" class="btn-hover bg-black text-white px-8 py-4 text-sm tracking-wide font-medium"> View Projects </button> <button onclick="navigateTo('contact')" class="btn-hover border border-black px-8 py-4 text-sm tracking-wide font-medium hover:bg-black hover:text-white"> Start a Project </button>
+        </div>
+       </div>
+      </div>
+     </div>
+    </div><!-- OUR STORY PAGE -->
+    <div id="page-story" class="page min-h-full">
+     <div class="min-h-full flex items-center">
+      <div class="w-full max-w-7xl mx-auto px-6 md:px-12 lg:px-20 py-20 md:py-32">
+       <div class="max-w-3xl"><!-- Label -->
+        <p class="fade-up delay-1 text-xs tracking-[0.25em] uppercase text-gray-400 mb-8">Our Story</p><!-- Main Text -->
+        <p class="fade-left delay-2 font-display text-2xl md:text-3xl lg:text-4xl leading-relaxed text-gray-800 mb-8">Mono Studio was built on the belief that simplicity is powerful.</p>
+        <p class="fade-left delay-3 text-lg md:text-xl text-gray-500 leading-relaxed mb-8">We focus on clarity, balance, and intention to create digital experiences that feel timeless, refined, and confident.</p>
+        <p class="fade-left delay-4 text-lg md:text-xl text-gray-500 leading-relaxed">Every project is approached with meticulous attention to detail, ensuring that every pixel serves a purpose. We believe that great design should feel inevitable — as if it could exist no other way.</p><!-- Decorative Line -->
+        <div class="fade-up delay-5 mt-16 w-24 h-px bg-black"></div>
+       </div>
+      </div>
+     </div>
+    </div><!-- PROJECTS PAGE -->
+    <div id="page-projects" class="page min-h-full">
+     <div class="w-full max-w-7xl mx-auto px-6 md:px-12 lg:px-20 py-20 md:py-32"><!-- Header -->
+      <div class="mb-16 md:mb-24">
+       <p class="fade-up delay-1 text-xs tracking-[0.25em] uppercase text-gray-400 mb-6">Projects</p>
+       <p class="fade-up delay-2 font-display text-xl md:text-2xl text-gray-600 max-w-xl">A curated selection of digital work crafted with precision and restraint.</p>
+      </div><!-- Project Cards -->
+      <div class="space-y-12 md:space-y-16"><!-- Project 001 -->
+       <div class="fade-up delay-3 card-hover bg-gray-50 p-8 md:p-12 lg:p-16 border border-gray-100">
+        <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-8">
+         <div class="flex-1">
+          <p class="text-xs tracking-[0.25em] uppercase text-gray-400 mb-4">Project 001</p>
+          <h3 class="font-display font-semibold text-2xl md:text-3xl mb-4">Maison Blanc</h3>
+          <p class="text-gray-500 leading-relaxed max-w-lg mb-6">Our first studio project, designed with clean visuals, seamless navigation, and a premium shopping experience. A perfect balance of form and function.</p><a href="https://www.projectmb.shop" target="_blank" rel="noopener noreferrer" class="inline-flex items-center text-sm tracking-wide group"> <span class="border-b border-black pb-0.5 group-hover:border-gray-400 transition-colors">www.projectmb.shop</span>
+           <svg class="w-4 h-4 ml-2 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M17 8l4 4m0 0l-4 4m4-4H3" />
+           </svg></a>
+         </div>
+         <div class="w-full lg:w-80 h-48 bg-gray-200 flex items-center justify-center"><span class="font-display text-gray-400 text-sm tracking-widest">MB</span>
+         </div>
+        </div>
+       </div><!-- Project 002 (Coming Soon) -->
+       <div class="fade-up delay-4 bg-white p-8 md:p-12 border border-dashed border-gray-200">
+        <div class="flex items-center justify-center py-8">
+         <p class="text-gray-300 text-sm tracking-[0.25em] uppercase">More projects coming soon</p>
+        </div>
+       </div>
+      </div>
+     </div>
+    </div><!-- PACKAGES PAGE -->
+    <div id="page-packages" class="page min-h-full">
+     <div class="w-full max-w-7xl mx-auto px-6 md:px-12 lg:px-20 py-20 md:py-32"><!-- Header -->
+      <div class="mb-16 md:mb-24">
+       <p class="fade-up delay-1 text-xs tracking-[0.25em] uppercase text-gray-400 mb-6">Packages</p>
+       <p class="fade-up delay-2 font-display text-xl md:text-2xl text-gray-600 max-w-xl">Minimal website solutions for brands at every stage.</p>
+      </div><!-- Package Cards Grid -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8"><!-- Basic -->
+       <div class="fade-up delay-3 card-hover bg-white border border-gray-200 p-8 md:p-10 flex flex-col">
+        <p class="text-xs tracking-[0.25em] uppercase text-gray-400 mb-4">01</p>
+        <h3 class="font-display font-semibold text-xl mb-6">Basic</h3>
+        <div class="flex-1 space-y-3 mb-8">
+         <p class="text-gray-500 text-sm leading-relaxed">Clean and essential website design.</p>
+         <p class="text-gray-500 text-sm leading-relaxed">Ideal for individuals and early-stage brands.</p>
+         <p class="text-gray-500 text-sm leading-relaxed">Focused on clarity and simplicity.</p>
+        </div><button onclick="navigateTo('contact')" class="btn-hover w-full border border-black py-3 text-sm tracking-wide font-medium hover:bg-black hover:text-white"> Get Started </button>
+       </div><!-- Standard -->
+       <div class="fade-up delay-4 card-hover bg-white border border-gray-200 p-8 md:p-10 flex flex-col">
+        <p class="text-xs tracking-[0.25em] uppercase text-gray-400 mb-4">02</p>
+        <h3 class="font-display font-semibold text-xl mb-6">Standard</h3>
+        <div class="flex-1 space-y-3 mb-8">
+         <p class="text-gray-500 text-sm leading-relaxed">Refined design with improved structure.</p>
+         <p class="text-gray-500 text-sm leading-relaxed">Built for growing brands.</p>
+         <p class="text-gray-500 text-sm leading-relaxed">Balanced aesthetics and usability.</p>
+        </div><button onclick="navigateTo('contact')" class="btn-hover w-full border border-black py-3 text-sm tracking-wide font-medium hover:bg-black hover:text-white"> Get Started </button>
+       </div><!-- Advance -->
+       <div class="fade-up delay-5 card-hover bg-white border border-gray-200 p-8 md:p-10 flex flex-col">
+        <p class="text-xs tracking-[0.25em] uppercase text-gray-400 mb-4">03</p>
+        <h3 class="font-display font-semibold text-xl mb-6">Advance</h3>
+        <div class="flex-1 space-y-3 mb-8">
+         <p class="text-gray-500 text-sm leading-relaxed">High-end website with elevated visuals.</p>
+         <p class="text-gray-500 text-sm leading-relaxed">Optimized for performance and impact.</p>
+         <p class="text-gray-500 text-sm leading-relaxed">Designed to scale with your brand.</p>
+        </div><button onclick="navigateTo('contact')" class="btn-hover w-full border border-black py-3 text-sm tracking-wide font-medium hover:bg-black hover:text-white"> Get Started </button>
+       </div><!-- Apex -->
+       <div class="fade-up delay-6 card-hover bg-black text-white p-8 md:p-10 flex flex-col">
+        <p class="text-xs tracking-[0.25em] uppercase text-gray-400 mb-4">04</p>
+        <h3 class="font-display font-semibold text-xl mb-6">Apex</h3>
+        <div class="flex-1 space-y-3 mb-8">
+         <p class="text-gray-300 text-sm leading-relaxed">Fully bespoke digital experience.</p>
+         <p class="text-gray-300 text-sm leading-relaxed">No creative or structural limitations.</p>
+         <p class="text-gray-300 text-sm leading-relaxed">Crafted for brands aiming at the highest standard.</p>
+        </div><button onclick="navigateTo('contact')" class="btn-hover w-full bg-white text-black py-3 text-sm tracking-wide font-medium hover:bg-gray-100"> Get Started </button>
+       </div>
+      </div>
+     </div>
+    </div><!-- CONTACT PAGE -->
+    <div id="page-contact" class="page min-h-full">
+     <div class="min-h-full flex items-center">
+      <div class="w-full max-w-7xl mx-auto px-6 md:px-12 lg:px-20 py-20 md:py-32">
+       <div class="max-w-2xl mx-auto text-center"><!-- Label -->
+        <p class="fade-up delay-1 text-xs tracking-[0.25em] uppercase text-gray-400 mb-8">Contact</p><!-- Headline -->
+        <h2 id="contact-headline" class="fade-up delay-2 font-display font-bold text-3xl md:text-4xl lg:text-5xl mb-6">Let's create something timeless.</h2><!-- Text -->
+        <p class="fade-up delay-3 text-lg md:text-xl text-gray-500 mb-12">Start your next digital project with Mono Studio.</p><!-- Button -->
+        <div class="fade-up delay-4"><a href="mailto:monostudiohq.in@gmail.com" class="btn-hover inline-block bg-black text-white px-10 py-4 text-sm tracking-wide font-medium"> Start Your Project </a>
+        </div><!-- Decorative Element -->
+        <div class="fade-up delay-5 mt-20 flex justify-center">
+         <div class="w-16 h-16 border border-gray-200 rounded-full flex items-center justify-center">
+          <div class="w-2 h-2 bg-black rounded-full"></div>
+         </div>
+        </div>
+       </div>
+      </div>
+     </div>
+    </div><!-- Footer -->
+    <footer class="border-t border-gray-100 bg-white">
+     <div class="max-w-7xl mx-auto px-6 md:px-12 lg:px-20 py-12 md:py-16">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-8">
+       <div class="flex items-center space-x-3">
+        <div class="w-8 h-8 bg-black rounded-sm flex items-center justify-center"><span class="text-white font-display font-bold text-sm">M</span>
+        </div><span id="footer-studio-info" class="text-sm text-gray-500">Mono Studio — Digital Design Studio</span>
+       </div>
+       <div class="flex flex-col md:flex-row md:items-center gap-6 md:gap-8"><a href="https://instagram.com/monostudioglobal" target="_blank" rel="noopener noreferrer" class="text-sm text-gray-500 hover:text-black transition-colors"> @monostudioglobal </a>
+        <p class="text-sm text-gray-400">© Mono Studio — All rights reserved</p>
+       </div>
+      </div>
+     </div>
+    </footer>
+   </main>
+  </div>
+  <script>
+    // Default configuration
+    const defaultConfig = {
+      studio_name: 'Mono Studio',
+      studio_tagline: 'Digital Design Studio',
+      hero_headline: 'Designing digital experiences with clarity, precision, and purpose.',
+      hero_subtext: 'We craft refined, minimal websites for brands that value timeless design.',
+      contact_headline: "Let's create something timeless.",
+      background_color: '#ffffff',
+      text_color: '#000000',
+      accent_color: '#6b7280',
+      surface_color: '#f9fafb',
+      border_color: '#e5e7eb'
+    };
+    
+    let config = { ...defaultConfig };
+    let currentPage = 'home';
+    
+    // Navigation
+    function navigateTo(page) {
+      // Hide current page
+      const currentPageEl = document.getElementById(`page-${currentPage}`);
+      if (currentPageEl) {
+        currentPageEl.classList.remove('active');
+        // Reset animations
+        currentPageEl.querySelectorAll('.fade-up, .fade-left').forEach(el => {
+          el.classList.remove('visible');
+        });
+      }
+      
+      // Update navigation links
+      document.querySelectorAll('.nav-link').forEach(link => {
+        link.classList.remove('active');
+        if (link.dataset.page === page) {
+          link.classList.add('active');
+        }
+      });
+      
+      // Show new page
+      currentPage = page;
+      const newPageEl = document.getElementById(`page-${page}`);
+      if (newPageEl) {
+        newPageEl.classList.add('active');
+        // Trigger animations
+        setTimeout(() => {
+          newPageEl.querySelectorAll('.fade-up, .fade-left').forEach(el => {
+            el.classList.add('visible');
+          });
+        }, 100);
+      }
+      
+      // Scroll to top
+      document.querySelector('main').scrollTop = 0;
+    }
+    
+    // Mobile menu
+    function toggleMobileMenu() {
+      const menu = document.getElementById('mobile-menu');
+      const menuIcon = document.getElementById('menu-icon');
+      const closeIcon = document.getElementById('close-icon');
+      
+      menu.classList.toggle('hidden');
+      menuIcon.classList.toggle('hidden');
+      closeIcon.classList.toggle('hidden');
+    }
+    
+    // Initialize page
+    function initPage() {
+      // Set home as active
+      document.querySelector('.nav-link[data-page="home"]').classList.add('active');
+      
+      // Trigger initial animations
+      setTimeout(() => {
+        document.querySelectorAll('#page-home .fade-up').forEach(el => {
+          el.classList.add('visible');
+        });
+      }, 300);
+    }
+    
+    // Config change handler
+    async function onConfigChange(newConfig) {
+      config = { ...defaultConfig, ...newConfig };
+      
+      // Update studio name in navigation
+      const navStudioName = document.getElementById('nav-studio-name');
+      if (navStudioName) {
+        navStudioName.textContent = config.studio_name || defaultConfig.studio_name
+      }
+      
+      // Update home page label
+      const homeLabel = document.getElementById('home-label');
+      if (homeLabel) {
+        const name = config.studio_name || defaultConfig.studio_name;
+        const tagline = config.studio_tagline || defaultConfig.studio_tagline;
+        homeLabel.textContent = `${name} — ${tagline}`;
+      }
+      
+      // Update home headline
+      const homeHeadline = document.getElementById('home-headline');
+      if (homeHeadline) {
+        homeHeadline.textContent = config.hero_headline || defaultConfig.hero_headline;
+      }
+      
+      // Update home subtext
+      const homeSubtext = document.getElementById('home-subtext');
+      if (homeSubtext) {
+        homeSubtext.textContent = config.hero_subtext || defaultConfig.hero_subtext;
+      }
+      
+      // Update contact headline
+      const contactHeadline = document.getElementById('contact-headline');
+      if (contactHeadline) {
+        contactHeadline.textContent = config.contact_headline || defaultConfig.contact_headline;
+      }
+      
+      // Update footer
+      const footerInfo = document.getElementById('footer-studio-info');
+      if (footerInfo) {
+        const name = config.studio_name || defaultConfig.studio_name;
+        const tagline = config.studio_tagline || defaultConfig.studio_tagline;
+        footerInfo.textContent = `${name} — ${tagline}`;
+      }
+    }
+    
+    // Map to capabilities
+    function mapToCapabilities(cfg) {
+      return {
+        recolorables: [
+          {
+            get: () => cfg.background_color || defaultConfig.background_color,
+            set: (value) => {
+              cfg.background_color = value;
+              window.elementSdk.setConfig({ background_color: value });
+            }
+          },
+          {
+            get: () => cfg.text_color || defaultConfig.text_color,
+            set: (value) => {
+              cfg.text_color = value;
+              window.elementSdk.setConfig({ text_color: value });
+            }
+          },
+          {
+            get: () => cfg.accent_color || defaultConfig.accent_color,
+            set: (value) => {
+              cfg.accent_color = value;
+              window.elementSdk.setConfig({ accent_color: value });
+            }
+          }
+        ],
+        borderables: [],
+        fontEditable: undefined,
+        fontSizeable: undefined
+      };
+    }
+    
+    // Map to edit panel values
+    function mapToEditPanelValues(cfg) {
+      return new Map([
+        ['studio_name', cfg.studio_name || defaultConfig.studio_name],
+        ['studio_tagline', cfg.studio_tagline || defaultConfig.studio_tagline],
+        ['hero_headline', cfg.hero_headline || defaultConfig.hero_headline],
+        ['hero_subtext', cfg.hero_subtext || defaultConfig.hero_subtext],
+        ['contact_headline', cfg.contact_headline || defaultConfig.contact_headline]
+      ]);
+    }
+    
+    // Initialize SDK
+    if (window.elementSdk) {
+      window.elementSdk.init({
+        defaultConfig,
+        onConfigChange,
+        mapToCapabilities,
+        mapToEditPanelValues
+      });
+    }
+    
+    // Initialize page on load
+    initPage();
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9ceb5ea590ab4700',t:'MTc3MTIyNzM0Mi4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
